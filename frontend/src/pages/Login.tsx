@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
 import api from '../services/api';
+import { supabase } from '../services/supabase';
 import { getApiErrorMessage } from '../utils/errorUtils';
 import './Login.css';
 
@@ -12,17 +13,36 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   const setAuth = useAuthStore((state) => state.setAuth);
+  const logout = useAuthStore((state) => state.logout);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
     setLoading(true);
+    let signedIn = false;
 
     try {
-      const response = await api.post('/auth/login', { email, password });
-      setAuth(response.data.token, response.data.user);
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      if (!data.session) throw new Error('Supabase Auth returned no session');
+      signedIn = true;
+
+      const response = await api.get('/auth/me');
+      const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError) throw sessionError;
+      if (!sessionData.session) throw new Error('Supabase Auth session expired during login');
+      setAuth(sessionData.session.access_token, response.data);
       navigate('/');
     } catch (err: any) {
+      if (signedIn) {
+        try {
+          const { error: signOutError } = await supabase.auth.signOut();
+          if (signOutError) console.error('Unable to clear Supabase Auth session after login failure:', signOutError);
+        } catch (signOutError) {
+          console.error('Unable to clear Supabase Auth session after login failure:', signOutError);
+        }
+        logout();
+      }
       setError(getApiErrorMessage(err, 'Login mislukt'));
     } finally {
       setLoading(false);
@@ -66,9 +86,6 @@ export default function Login() {
           </button>
         </form>
         
-        <p className="hint">
-          Standaard login: admin@cartis.be / admin123
-        </p>
       </div>
     </div>
   );

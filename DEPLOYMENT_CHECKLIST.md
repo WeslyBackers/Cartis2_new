@@ -117,7 +117,8 @@ Add these variables ONE BY ONE. Select "Production, Preview" for each:
 - [ ] `DB_PASSWORD`: (your password - Vercel will encrypt)
 - [ ] `PORT`: `3000`
 - [ ] `NODE_ENV`: `production`
-- [ ] `JWT_SECRET`: (your generated secret)
+- [ ] `SUPABASE_URL` and server-only `SUPABASE_SECRET_KEY`
+- [ ] `VITE_SUPABASE_URL` and public `VITE_SUPABASE_ANON_KEY` for the frontend build
 - [ ] `GOOGLE_APPLICATION_CREDENTIALS`: (full Google Cloud JSON)
 
 ### Step 4: Deploy
@@ -257,10 +258,12 @@ npm run backfill:publ-correction-lists
 - [ ] For Supabase: Verify SSL connection settings
 - [ ] Test local connection with same credentials
 
-**Error: "JWT_SECRET undefined"**
-- [ ] Check JWT_SECRET is added to Vercel env vars
-- [ ] Verify exact spelling matches code
-- [ ] Redeploy after adding variables
+**Supabase Auth login fails**
+- [ ] Check the Supabase Auth email/password provider is enabled
+- [ ] Check the frontend `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` build variables
+- [ ] Check the backend `SUPABASE_URL` and server-only `SUPABASE_SECRET_KEY`
+- [ ] Confirm the Auth email is confirmed and matches one active CARTIS user row
+- [ ] Redeploy after changing environment variables
 
 **Error: "Google Cloud API error"**
 - [ ] Verify GOOGLE_APPLICATION_CREDENTIALS is valid JSON
@@ -296,7 +299,7 @@ npm run backfill:publ-correction-lists
 - [ ] .env file not committed to Git
 - [ ] All secrets encrypted in Vercel
 - [ ] Database user is read-only (if possible)
-- [ ] JWT_SECRET is cryptographically random
+- [ ] Supabase secret/service-role keys are server-side only
 - [ ] HTTPS enabled (automatic with Vercel)
 - [ ] CORS allows only necessary origins
 - [ ] API keys (Google Cloud) not exposed in code

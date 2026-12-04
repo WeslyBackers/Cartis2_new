@@ -2,6 +2,7 @@ import { Outlet, NavLink, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
 import { useEffect, useState } from 'react';
 import api from '../services/api';
+import { supabase } from '../services/supabase';
 import './Layout.css';
 
 type ThemeMode = 'light' | 'dark';
@@ -29,13 +30,29 @@ export default function Layout() {
 
   // Refresh user data on mount so defaultProductionLineName (and rights) are always up to date
   useEffect(() => {
-    api.get('/auth/me').then((res) => setUser(res.data)).catch(() => {/* ignore */});
-  }, []);
+    api.get('/auth/me').then((res) => setUser(res.data)).catch((error) => {
+      console.error('Unable to load the current user:', error);
+      if (error.response?.status === 403) {
+        void supabase.auth.signOut().then(({ error: signOutError }) => {
+          if (signOutError) console.error('Unable to sign out an unlinked Supabase Auth user:', signOutError);
+        }).catch((signOutError: unknown) => {
+          console.error('Unable to sign out an unlinked Supabase Auth user:', signOutError);
+        });
+        logout();
+        navigate('/login');
+      }
+    });
+  }, [setUser, logout, navigate]);
 
   // Use the production lines the user has rights to (already available from login)
   const productionLines = user?.rights ?? [];
 
   const handleLogout = () => {
+    void supabase.auth.signOut().then(({ error }) => {
+      if (error) console.error('Unable to sign out of Supabase Auth:', error);
+    }).catch((error: unknown) => {
+      console.error('Unable to sign out of Supabase Auth:', error);
+    });
     logout();
     navigate('/login');
   };

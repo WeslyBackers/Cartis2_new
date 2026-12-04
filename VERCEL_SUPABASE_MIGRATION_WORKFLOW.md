@@ -94,7 +94,8 @@ Set these in Vercel for **Production** and **Preview** (as applicable):
 ### App
 - `NODE_ENV` (`production`)
 - `PORT` (`3000`)
-- `JWT_SECRET` (generate a strong random value)
+- `SUPABASE_URL` and `SUPABASE_SECRET_KEY` (server-side Auth token verification)
+- `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (frontend build)
 
 ### Optional/Service
 - `GOOGLE_TRANSLATE_API_KEY` (if translation routes are used)

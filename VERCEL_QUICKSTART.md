@@ -73,7 +73,10 @@ DB_USER = postgres
 DB_PASSWORD = (your-supabase-password)
 PORT = 3000
 NODE_ENV = production
-JWT_SECRET = (generate: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))")
+SUPABASE_URL = https://your-project-ref.supabase.co
+SUPABASE_SECRET_KEY = (server-only secret/service role key)
+VITE_SUPABASE_URL = https://your-project-ref.supabase.co
+VITE_SUPABASE_ANON_KEY = (public anon/publishable key)
 GOOGLE_APPLICATION_CREDENTIALS = (your Google Cloud service account JSON)
 ```
 

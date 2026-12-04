@@ -27,8 +27,8 @@ cartis-2.0/
 ## API Endpoints
 
 ### Authentication
-- `POST /api/auth/login` - Login
-- `GET /api/auth/me` - Get current user
+- Email/password sign-in is handled by Supabase Auth in the frontend.
+- `GET /api/auth/me` - Get the linked CARTIS user profile and permissions (requires a Supabase access token)
 
 ### Meldingen (Notifications)
 - `GET /api/notifications` - List notifications
@@ -67,7 +67,7 @@ cartis-2.0/
 
 **production_lines**: Productielijnen (ZK, IENC, PILOT_ENC, PUBL)
 
-**users**: Gebruikers met authenticatie
+**users**: CARTIS-profielen, actieve status en productielijnrechten; Supabase Auth beheert de inloggegevens
 
 **user_production_line_rights**: Rechten per gebruiker per productielijn
 
@@ -91,7 +91,7 @@ cartis-2.0/
 
 De frontend gebruikt **Zustand** voor state management:
 
-- `authStore.ts`: Authenticatie state (user, token, current production line)
+- `authStore.ts`: Authenticated user, Supabase access token, and current production line
 
 ## Styling
 

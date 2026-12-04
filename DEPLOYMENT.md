@@ -89,9 +89,10 @@
    DB_PASSWORD      = your-supabase-password
    PORT             = 3000
    NODE_ENV         = production
-   JWT_SECRET       = your-random-secret-key
    SUPABASE_URL     = https://your-project-ref.supabase.co
    SUPABASE_SECRET_KEY = your-service-role-key
+   VITE_SUPABASE_URL = https://your-project-ref.supabase.co
+   VITE_SUPABASE_ANON_KEY = your-public-anon-or-publishable-key
    GOOGLE_TRANSLATE_API_KEY = your-google-translate-api-key
    ```
 

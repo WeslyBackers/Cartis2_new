@@ -1,5 +1,7 @@
+import { useEffect, useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { useAuthStore } from './stores/authStore';
+import { supabase } from './services/supabase';
 import Layout from './components/Layout';
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
@@ -18,6 +20,50 @@ function PrivateRoute({ children }: { children: React.ReactNode }) {
 }
 
 function App() {
+  const [authReady, setAuthReady] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'INITIAL_SESSION') return;
+
+      const authStore = useAuthStore.getState();
+      if (session) {
+        authStore.setToken(session.access_token);
+      } else {
+        authStore.logout();
+      }
+    });
+
+    const restoreSession = async () => {
+      try {
+        const { data, error } = await supabase.auth.getSession();
+        if (error) throw error;
+
+        if (data.session) {
+          useAuthStore.getState().setToken(data.session.access_token);
+        } else {
+          useAuthStore.getState().logout();
+        }
+      } catch (error) {
+        console.error('Unable to restore Supabase Auth session:', error);
+        useAuthStore.getState().logout();
+      } finally {
+        if (active) setAuthReady(true);
+      }
+    };
+
+    void restoreSession();
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
+  }, []);
+
+  if (!authReady) {
+    return <div>Bezig met laden...</div>;
+  }
+
   return (
     <BrowserRouter>
       <Routes>

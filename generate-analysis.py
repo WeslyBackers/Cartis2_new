@@ -362,7 +362,7 @@ heading(doc, '4. Back-end REST API', level=1)
 
 para(doc, (
     'De back-end biedt 86 REST-endpoints gegroepeerd in 9 route-modules. '
-    'Alle endpoints (behalve /api/auth/login en /health) zijn beveiligd met JWT-middleware.'
+    'API-endpoints zijn beveiligd met middleware die Supabase Auth-access tokens valideert.'
 ))
 
 heading(doc, '4.1 Route-overzicht', level=2)

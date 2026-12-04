@@ -46,7 +46,8 @@ DB_PORT=5432
 DB_NAME=cartis
 DB_USER=postgres
 DB_PASSWORD=yourpassword
-JWT_SECRET=change-this-to-a-random-secret
+SUPABASE_URL=https://your-project-ref.supabase.co
+SUPABASE_SECRET_KEY=server-only-secret-key
 ```
 
 ### 3. Frontend Setup
@@ -57,6 +58,8 @@ Ga naar de frontend folder en installeer dependencies:
 cd ../frontend
 npm install
 ```
+
+Configure the frontend build environment with `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (the public anon/publishable key).
 
 ### 4. Start de Applicatie
 

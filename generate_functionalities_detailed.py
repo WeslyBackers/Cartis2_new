@@ -261,7 +261,7 @@ page_section(doc, 'LeadTimes.tsx', (
 page_section(doc, 'Login.tsx', (
     'Authentication entry point. Unauthenticated users are redirected here.'
 ), [
-    ('Inloggen — ', 'e-mailadres en wachtwoord invoeren; roept POST /api/auth/login aan en slaat het JWT-token op.'),
+    ('Inloggen — ', 'e-mailadres en wachtwoord invoeren; Supabase Auth valideert de gegevens en beheert de sessie.'),
     ('Foutmelding — ', 'toont een duidelijke fout bij ongeldige combinatie of serverfout.'),
     ('Redirect — ', 'bij succesvolle login wordt automatisch doorgestuurd naar het dashboard.'),
 ])
@@ -350,8 +350,8 @@ page_section(doc, 'Tasks.tsx', (
 # ---------------------------------------------------------------------------
 add_h1(doc, '3. Backend API Endpoints')
 para(doc, (
-    'All routes are mounted under /api and require a valid JWT (Authorization: Bearer <token>) '
-    'except POST /api/auth/login and GET /health. Route files live in backend/src/routes/. '
+    'All protected routes are mounted under /api and require a valid Supabase Auth access token '
+    '(Authorization: Bearer <token>); GET /health is public. Route files live in backend/src/routes/. '
     'Total: 86 endpoints across 9 route modules.'
 ))
 

@@ -8,6 +8,7 @@
     "build": "tsc",
     "start": "node dist/index.js",
     "typecheck": "tsc --noEmit",
+    "migrate-auth-users": "npm run build && node dist/scripts/migrate-users-to-supabase-auth.js",
     "detect-zones": "ts-node detect-zones-for-existing.ts"
   },
   "dependencies": {

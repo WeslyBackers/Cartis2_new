@@ -6,7 +6,7 @@ interface User {
   email: string;
   firstName: string;
   lastName: string;
-  defaultProductionLineId: number;
+  defaultProductionLineId: number | null;
   defaultProductionLineName: string | null;
   rights: Array<{
     id: number;
@@ -22,10 +22,22 @@ interface AuthState {
   token: string | null;
   user: User | null;
   currentProductionLineId: number | null;
+  setToken: (token: string | null) => void;
   setAuth: (token: string, user: User) => void;
   setUser: (user: User) => void;
   setCurrentProductionLine: (id: number | null) => void;
   logout: () => void;
+}
+
+function resolveProductionLineId(user: User, preferredId: number | null) {
+  const rights = user.rights ?? [];
+  if (preferredId !== null && rights.some((right) => Number(right.id) === Number(preferredId))) {
+    return preferredId;
+  }
+
+  const defaultId = user.defaultProductionLineId;
+  if (defaultId !== null && rights.some((right) => Number(right.id) === Number(defaultId))) return defaultId;
+  return rights.find((right) => right.can_edit)?.id ?? rights[0]?.id ?? null;
 }
 
 export const useAuthStore = create<AuthState>()(
@@ -34,23 +46,18 @@ export const useAuthStore = create<AuthState>()(
       token: null,
       user: null,
       currentProductionLineId: null,
+      setToken: (token) => set({ token }),
       setAuth: (token, user) => {
-        // The user's default production line is only usable if they actually
-        // have a rights row for it. Onboarding scripts sometimes set
-        // default_production_line_id without granting rights for that line,
-        // which would silently select an inaccessible line (e.g. note
-        // creation failing with "no edit rights" right after login).
-        const rights = user.rights ?? [];
-        const hasDefaultRight = rights.some((r) => Number(r.id) === Number(user.defaultProductionLineId));
-        const fallbackLineId = rights.find((r) => r.can_edit)?.id ?? rights[0]?.id ?? null;
-
         set({
           token,
           user,
-          currentProductionLineId: hasDefaultRight ? user.defaultProductionLineId : fallbackLineId,
+          currentProductionLineId: resolveProductionLineId(user, null),
         });
       },
-      setUser: (user) => set({ user }),
+      setUser: (user) => set((state) => ({
+        user,
+        currentProductionLineId: resolveProductionLineId(user, state.currentProductionLineId),
+      })),
       setCurrentProductionLine: (id) => set({ currentProductionLineId: id }),
       logout: () => {
         set({ token: null, user: null, currentProductionLineId: null });
@@ -58,6 +65,7 @@ export const useAuthStore = create<AuthState>()(
     }),
     {
       name: 'auth-storage',
+      partialize: (state) => ({ currentProductionLineId: state.currentProductionLineId }),
     }
   )
 );

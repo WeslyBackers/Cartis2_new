@@ -111,7 +111,8 @@ vercel --prod
 - ✅ `SUPABASE_URL` - Supabase project URL
 - ✅ `SUPABASE_SECRET_KEY` - Supabase service role key (not anon key!)
 - ✅ `DATABASE_URL` - PostgreSQL connection string
-- ✅ `JWT_SECRET` - JWT signing secret
+- ✅ `VITE_SUPABASE_URL` - Supabase project URL for the frontend build
+- ✅ `VITE_SUPABASE_ANON_KEY` - Public anon/publishable key for the frontend build
 
 ### Optional
 - `MAX_FILE_SIZE` - Default: 10485760 (10MB)

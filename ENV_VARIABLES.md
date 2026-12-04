@@ -17,16 +17,12 @@ PORT             = 3000
 NODE_ENV         = production
 ```
 
-### Authentication
-```
-JWT_SECRET       = (random 64-char hex string)
-                   Generate: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
-```
-
-### Supabase (required for auth routes)
+### Supabase Auth
 ```
 SUPABASE_URL         = https://your-project-ref.supabase.co
-SUPABASE_SECRET_KEY  = (service role key from Supabase dashboard)
+SUPABASE_SECRET_KEY  = (server-only secret/service role key)
+VITE_SUPABASE_URL    = https://your-project-ref.supabase.co
+VITE_SUPABASE_ANON_KEY = (public anon/publishable key; frontend build variable)
 ```
 
 ### Google Translate
@@ -59,25 +55,6 @@ GOOGLE_TRANSLATE_API_KEY = (API key from Google Cloud Console)
 1. Go to RDS console
 2. Click your database instance
 3. Under "Connectivity & security", copy endpoint
-
----
-
-### JWT_SECRET
-
-Generate a secure random string:
-
-```bash
-# Option 1: Node.js
-node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
-
-# Option 2: OpenSSL
-openssl rand -hex 32
-
-# Option 3: Python
-python3 -c "import secrets; print(secrets.token_hex(32))"
-```
-
-Copy the output and paste as `JWT_SECRET` in Vercel.
 
 ---
 
@@ -118,10 +95,11 @@ vercel env add DB_PORT
 vercel env add DB_NAME
 vercel env add DB_USER
 vercel env add DB_PASSWORD
-vercel env add JWT_SECRET
 vercel env add NODE_ENV
 vercel env add SUPABASE_URL
 vercel env add SUPABASE_SECRET_KEY
+vercel env add VITE_SUPABASE_URL
+vercel env add VITE_SUPABASE_ANON_KEY
 vercel env add GOOGLE_TRANSLATE_API_KEY
 
 # Redeploy to apply new env vars
@@ -157,7 +135,6 @@ DB_USER=postgres
 DB_PASSWORD=your-local-password
 PORT=3000
 NODE_ENV=development
-JWT_SECRET=dev-secret-key
 ```
 
 ### Vercel Production .env (via dashboard)
@@ -168,9 +145,10 @@ DB_NAME=postgres
 DB_USER=postgres
 DB_PASSWORD=(your supabase password)
 NODE_ENV=production
-JWT_SECRET=(random 64-char hex)
 SUPABASE_URL=https://your-project-ref.supabase.co
 SUPABASE_SECRET_KEY=(service role key from Supabase dashboard)
+VITE_SUPABASE_URL=https://your-project-ref.supabase.co
+VITE_SUPABASE_ANON_KEY=(public anon/publishable key)
 GOOGLE_TRANSLATE_API_KEY=(API key from Google Cloud Console)
 ```
 
@@ -180,7 +158,7 @@ GOOGLE_TRANSLATE_API_KEY=(API key from Google Cloud Console)
 
 1. ✓ **Never** commit `.env` file to Git
 2. ✓ Use Vercel's encrypted env var storage
-3. ✓ Rotate JWT_SECRET every 6 months
+3. ✓ Keep Supabase secret/service-role keys server-side only
 4. ✓ Use strong database passwords (min 20 chars)
 5. ✓ Restrict database access to Vercel IP ranges (if possible)
 6. ✓ Enable SSL for database connection
@@ -260,7 +238,6 @@ console.log('Environment loaded:');
 console.log('- DB_HOST:', process.env.DB_HOST ? '✓' : '✗ MISSING');
 console.log('- DB_PORT:', process.env.DB_PORT ? '✓' : '✗ MISSING');
 console.log('- DB_NAME:', process.env.DB_NAME ? '✓' : '✗ MISSING');
-console.log('- JWT_SECRET:', process.env.JWT_SECRET ? '✓' : '✗ MISSING');
 console.log('- NODE_ENV:', process.env.NODE_ENV);
 ```
 

@@ -27,7 +27,7 @@ Welcome! This directory now contains everything needed to deploy CARTIS 2.0 to V
 2. **Deploy (10 min)**
    - [ ] Go to https://vercel.com/new
    - [ ] Import GitHub repository
-   - [ ] Add environment variables (DB, JWT_SECRET, Google Cloud)
+   - [ ] Add environment variables (DB, Supabase Auth, Google Cloud)
    - [ ] Click Deploy
 
 3. **Verify (10 min)**
@@ -103,9 +103,10 @@ Database:
 Application:
 - PORT             (3000)
 - NODE_ENV         (production)
-- JWT_SECRET       (random string - generate with: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))")
 
 Services:
+- SUPABASE_URL and SUPABASE_SECRET_KEY (backend only)
+- VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY (frontend build; public key)
 - GOOGLE_APPLICATION_CREDENTIALS  (full Google Cloud service account JSON)
 ```
 

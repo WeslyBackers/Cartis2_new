@@ -9,7 +9,6 @@ export default function handler(req: VercelRequest, res: VercelResponse) {
   const hasSupabaseUrl = Boolean(process.env.SUPABASE_URL);
   const hasSupabaseKey = Boolean(process.env.SUPABASE_SECRET_KEY);
   const hasDatabaseUrl = Boolean(process.env.DATABASE_URL);
-  const hasJwtSecret = Boolean(process.env.JWT_SECRET);
   
   const isProduction = process.env.NODE_ENV === 'production' || process.env.VERCEL === '1';
   
@@ -23,19 +22,18 @@ export default function handler(req: VercelRequest, res: VercelResponse) {
       SUPABASE_URL: hasSupabaseUrl ? '✅ Set' : '❌ Missing',
       SUPABASE_SECRET_KEY: hasSupabaseKey ? '✅ Set' : '❌ Missing',
       DATABASE_URL: hasDatabaseUrl ? '✅ Set' : '❌ Missing',
-      JWT_SECRET: hasJwtSecret ? '✅ Set' : '❌ Missing',
     },
     uploadConfiguration: {
       storageMode: (hasSupabaseUrl && hasSupabaseKey) ? 'Supabase Storage' : 'Local (will fail in production)',
       uploadPath: process.env.UPLOAD_PATH || 'not set',
       maxFileSize: process.env.MAX_FILE_SIZE || '10485760',
     },
-    status: (hasSupabaseUrl && hasSupabaseKey && hasDatabaseUrl && hasJwtSecret) 
+    status: (hasSupabaseUrl && hasSupabaseKey && hasDatabaseUrl)
       ? '✅ All required variables configured'
       : '❌ Missing required environment variables',
   };
   
-  const allConfigured = hasSupabaseUrl && hasSupabaseKey && hasDatabaseUrl && hasJwtSecret;
+  const allConfigured = hasSupabaseUrl && hasSupabaseKey && hasDatabaseUrl;
   
   res.status(allConfigured ? 200 : 500).json(diagnostics);
 }

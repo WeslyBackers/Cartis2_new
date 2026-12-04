@@ -131,9 +131,12 @@ Maak een `.env` file aan in de backend folder met de volgende variabelen:
 ```env
 PORT=3000
 DATABASE_URL=postgresql://user:password@localhost:5432/cartis
-JWT_SECRET=your-secret-key
 NODE_ENV=development
+SUPABASE_URL=https://your-project-ref.supabase.co
+SUPABASE_SECRET_KEY=server-only-secret-key
 ```
+
+Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` for the frontend build. Login is handled by Supabase Auth; the backend uses the server-only key to verify sessions.
 
 ## Project Structuur
 

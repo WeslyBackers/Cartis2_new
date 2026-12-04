@@ -659,7 +659,7 @@ Capabilities:
 ## 7. Backend Endpoint Catalog (UI-Relevant)
 
 ### Auth
-- `POST /api/auth/login`
+- Email/password login is handled by Supabase Auth; the API verifies Supabase access tokens.
 - `GET /api/auth/me`
 
 ### Production lines

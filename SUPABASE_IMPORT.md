@@ -141,7 +141,7 @@ The import process creates:
 
 ### Tables
 - `production_lines` - Production line definitions
-- `users` - User accounts and authentication
+- `users` - CARTIS profiles, active status, and legacy password hashes
 - `user_production_line_rights` - User permissions
 - `products` - Products (charts, publications)
 - `notifications` - Incoming notifications
@@ -164,9 +164,7 @@ The import process creates:
 
 ### Default Data
 - 4 production lines (ZK, IENC, Pilot ENC, Publicaties)
-- 2 admin users:
-  - Email: `admin@cartis.be`, Password: `admin123`
-  - Email: `admin@cartis.com`, Password: `admin123`
+- Seeded user profile rows with legacy bcrypt password hashes
 
 ### Indices
 Multiple indices for improved query performance on frequently accessed columns.
@@ -189,9 +187,30 @@ DB_PASSWORD=your-database-password
 DB_SSL=true
 
 # Other settings
-JWT_SECRET=your-jwt-secret-key
 PORT=3000
 ```
+
+### Supabase Auth account migration
+
+The app uses Supabase Auth for password sign-in. Its existing `users` table remains the source of CARTIS profiles, active status, and production-line permissions. The backend links a verified Supabase Auth email to one active `users` row.
+
+The one-time migration imports active users' existing bcrypt password hashes, marks those legacy email addresses as confirmed, and does not print passwords or hashes. It skips emails already present in Supabase Auth and does not overwrite their passwords.
+
+Configure `SUPABASE_URL` and the server-only `SUPABASE_SECRET_KEY` in the backend environment, and configure `VITE_SUPABASE_URL` and the public `VITE_SUPABASE_ANON_KEY` for the frontend build. Enable email/password sign-in and disable public signups in Supabase Auth; provision accounts through an administrator.
+
+The command reads the users from the PostgreSQL database configured by the backend's `DB_*` or `DATABASE_URL` variables. Confirm those variables point to the intended source database before applying the migration. From the `backend` directory, first run a dry run:
+
+```bash
+npm run migrate-auth-users
+```
+
+Review the counts. To create only the missing Supabase Auth users:
+
+```bash
+npm run migrate-auth-users -- --apply
+```
+
+The migration does not alter the CARTIS `users` table. Keep the Supabase secret key out of frontend variables and source control.
 
 For Supabase Session Pooler (runtime app connection), use:
 
