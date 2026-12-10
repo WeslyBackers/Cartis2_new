@@ -14,7 +14,7 @@ api.interceptors.request.use(async (config) => {
   const { data, error } = await supabase.auth.getSession();
   if (error) throw error;
 
-  const token = data.session?.access_token ?? null;
+  const token = data.session?.access_token ?? useAuthStore.getState().token;
   useAuthStore.getState().setToken(token);
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;

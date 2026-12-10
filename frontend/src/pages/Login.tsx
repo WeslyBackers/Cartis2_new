@@ -13,6 +13,7 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   const setAuth = useAuthStore((state) => state.setAuth);
+  const setToken = useAuthStore((state) => state.setToken);
   const logout = useAuthStore((state) => state.logout);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -26,12 +27,10 @@ export default function Login() {
       if (error) throw error;
       if (!data.session) throw new Error('Supabase Auth returned no session');
       signedIn = true;
+      setToken(data.session.access_token);
 
       const response = await api.get('/auth/me');
-      const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
-      if (sessionError) throw sessionError;
-      if (!sessionData.session) throw new Error('Supabase Auth session expired during login');
-      setAuth(sessionData.session.access_token, response.data);
+      setAuth(data.session.access_token, response.data);
       navigate('/');
     } catch (err: any) {
       if (signedIn) {
