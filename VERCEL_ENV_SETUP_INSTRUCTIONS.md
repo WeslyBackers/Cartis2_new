@@ -1,38 +1,39 @@
 # Vercel Environment Variables Setup - URGENT
 
 ## ⚠️ Current Issue
-You're getting: `ENOENT: no such file or directory, mkdir '/var/task/backend/uploads'`
+The frontend may fail to start with:
+`VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY must be configured`
 
-**Root Cause**: Supabase environment variables are **NOT SET** in Vercel dashboard.
+**Root Cause**: Vite embeds `VITE_` variables into the frontend at build time. They must be configured in Vercel before the deployment is built.
 
 ## 🚨 IMMEDIATE ACTION REQUIRED
 
 ### Step 1: Set Environment Variables in Vercel Dashboard
 
-1. **Go to Vercel Dashboard**: https://vercel.com/weslybackers/cartis2-new/settings/environment-variables
+1. Open your Vercel project → **Settings** → **Environment Variables**.
 
-2. **Add these 4 REQUIRED variables**:
+2. Add these frontend variables:
 
-   Click **"Add New"** for each:
+   | Variable Name | Value |
+   |--------------|-------|
+   | `VITE_SUPABASE_URL` | Your Supabase project URL (`https://<project-ref>.supabase.co`) |
+   | `VITE_SUPABASE_ANON_KEY` | Your Supabase publishable key or legacy anon key |
 
-   | Variable Name | Value (copy from backend/.env) |
-   |--------------|-------------------------------|
-   | `SUPABASE_URL` | `https://xnouiglwiyhvccbejvin.supabase.co` |
-   | `SUPABASE_SECRET_KEY` | `eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhub3VpZ2x3aXlodmNjYmVqdmluIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc4Mjk4ODU3MCwiZXhwIjoyMDk4NTY0NTcwfQ.w4DIMTf7NJY2UUyic8Dh-Kqy0QbDjssG74PL86t1iV4` |
-   | `DATABASE_URL` | `postgresql://postgres.xnouiglwiyhvccbejvin:WesBac301078*@aws-0-eu-west-1.pooler.supabase.com:6543/postgres` |
-   | `JWT_SECRET` | `d8a4d50b7eb558f5015d33da9aae8f7140055ec6baaf82a35436f902acac38fd` |
-   | `MAX_FILE_SIZE` | `52428800` (50 MB - for CAD/GIS files) |
+   Select **Production** and **Preview** (and **Development** if you use Vercel's development environment).
 
-3. **For each variable, select**: 
-   - ✅ Production
-   - ✅ Preview  
-   - ✅ Development
+   These values are included in browser code. Use only the publishable/anon key here; never use a Supabase secret or service-role key as a `VITE_` variable.
 
-4. **Click "Save"**
+3. If the backend also needs these variables, configure them separately with their actual values in Vercel:
 
-### Step 2: Trigger Redeployment
+   - `SUPABASE_URL`
+   - `SUPABASE_SECRET_KEY`
+   - `DATABASE_URL`
+   - `JWT_SECRET`
+   - `MAX_FILE_SIZE`
 
-After setting variables, you MUST redeploy:
+### Step 2: Trigger a New Deployment
+
+After setting or changing environment variables, create a new deployment so Vite rebuilds the frontend with them:
 
 **Option A: Redeploy via Dashboard**
 1. Go to: https://vercel.com/weslybackers/cartis2-new
@@ -40,14 +41,7 @@ After setting variables, you MUST redeploy:
 3. Click the ⋮ menu → **Redeploy**
 4. Select **"Redeploy with existing Build Cache"**
 
-**Option B: Push a New Commit**
-```bash
-# Make a small change to trigger rebuild
-echo "# Trigger rebuild" >> README.md
-git add README.md
-git commit -m "Trigger Vercel rebuild with env vars"
-git push
-```
+**Option B**: Push a new commit to the connected branch.
 
 ### Step 3: Verify Configuration
 
@@ -93,16 +87,15 @@ After upload attempt, check Runtime Logs:
 ## ❌ Common Mistakes
 
 1. **Not redeploying after setting variables** 
-   - Variables only apply to NEW deployments
-   - Must redeploy or push new commit
+   - Frontend `VITE_` values are captured during the build
+   - Must create a new deployment after changing them
 
 2. **Setting variables only for Production**
-   - Need to set for Production, Preview, AND Development
-   - All three checkboxes must be checked
+   - Add variables to each environment where the app is deployed
 
 3. **Using anon key instead of service_role key**
-   - Must use the **service_role** key for SUPABASE_SECRET_KEY
-   - This is the longer key that starts with "eyJ..."
+   - The frontend must use the publishable/anon key
+   - Keep service-role or secret keys server-side only
 
 4. **Typos in variable names**
    - Must match exactly: `SUPABASE_URL` (not `SUPABASE_API_URL`)
